@@ -1,0 +1,43 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ===== Virtual environments =====
+venv/
+env/
+ENV/
+.venv/
+
+# ===== Large model files (loaded from Hugging Face Hub instead) =====
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+sentiment_fyp_model/
+sentiment_fyp/models/roberta_finetuned/
+
+# ===== Uploaded files (user data) =====
+sentiment_fyp/uploads/
+
+# ===== Databases =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== Environment / secrets =====
+.env
+.env.*
+*.key
+
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ===== Logs =====
+*.log

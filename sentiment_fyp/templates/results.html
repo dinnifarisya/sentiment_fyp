@@ -1,0 +1,562 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis Results — SentimentAI{% endblock %}
+
+{% block content %}
+
+<!-- ============================================ -->
+<!-- PAGE TITLE -->
+<!-- ============================================ -->
+<div class="d-flex justify-content-between
+            align-items-center mb-4">
+    <h2 class="fw-bold mb-0">
+        <i class="bi bi-bar-chart-fill
+                  text-primary me-2"></i>
+        Analysis Results
+    </h2>
+    <span class="badge bg-secondary fs-6">
+        {{ total }} reviews analysed
+    </span>
+</div>
+
+<!-- ============================================ -->
+<!-- OVERALL SENTIMENT SUMMARY CARDS -->
+<!-- ============================================ -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="bi bi-emoji-smile
+                           fs-2 text-success"></i>
+                <h3 class="mt-2 text-success fw-bold">
+                    {{ roberta_counts.positive }}
+                </h3>
+                <p class="mb-0 text-muted">
+                    Positive Reviews
+                </p>
+                <small class="text-muted">
+                    {{
+                    (roberta_counts.positive / total * 100)
+                    | round(1)
+                    }}%
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <i class="bi bi-emoji-neutral
+                           fs-2 text-warning"></i>
+                <h3 class="mt-2 text-warning fw-bold">
+                    {{ roberta_counts.neutral }}
+                </h3>
+                <p class="mb-0 text-muted">
+                    Neutral Reviews
+                </p>
+                <small class="text-muted">
+                    {{
+                    (roberta_counts.neutral / total * 100)
+                    | round(1)
+                    }}%
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-danger">
+            <div class="card-body">
+                <i class="bi bi-emoji-frown
+                           fs-2 text-danger"></i>
+                <h3 class="mt-2 text-danger fw-bold">
+                    {{ roberta_counts.negative }}
+                </h3>
+                <p class="mb-0 text-muted">
+                    Negative Reviews
+                </p>
+                <small class="text-muted">
+                    {{
+                    (roberta_counts.negative / total * 100)
+                    | round(1)
+                    }}%
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHARTS ROW -->
+<!-- ============================================ -->
+<div class="row g-3 mb-4">
+
+    <!-- RoBERTa Pie Chart -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-title fw-semibold">
+                    RoBERTa Sentiment Distribution
+                </h6>
+                <canvas id="robertaPieChart"
+                        height="250">
+                </canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- VADER vs RoBERTa Bar Chart -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-title fw-semibold">
+                    VADER vs RoBERTa Comparison
+                </h6>
+                <canvas id="comparisonBarChart"
+                        height="250">
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- KEYWORDS AND COMPLAINTS ROW -->
+<!-- ============================================ -->
+<div class="row g-3 mb-4">
+
+    <!-- Top Keywords -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-tags me-2
+                               text-primary"></i>
+                    Top Keywords
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if top_keywords %}
+                    {% for word, count in
+                       top_keywords %}
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center
+                                mb-2">
+                        <span class="badge
+                                     bg-primary
+                                     me-2">
+                            {{ word }}
+                        </span>
+                        <div class="progress
+                                    flex-grow-1
+                                    me-2"
+                             style="height:8px;">
+                            <div class="progress-bar
+                                        bg-primary"
+                                 style="width:{{
+                                     (count /
+                                     top_keywords[0][1]
+                                     * 100) | int
+                                 }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ count }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small">
+                        No keywords found.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Common Complaints -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-exclamation-circle
+                               me-2 text-danger"></i>
+                    Common Complaints
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if top_complaints %}
+                    {% for word, count in
+                       top_complaints %}
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center
+                                mb-2">
+                        <span class="badge
+                                     bg-danger
+                                     me-2">
+                            {{ word }}
+                        </span>
+                        <div class="progress
+                                    flex-grow-1
+                                    me-2"
+                             style="height:8px;">
+                            <div class="progress-bar
+                                        bg-danger"
+                                 style="width:{{
+                                     (count /
+                                     top_complaints[0][1]
+                                     * 100) | int
+                                 }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ count }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center
+                                text-muted py-3">
+                        <i class="bi bi-check-circle
+                                   text-success
+                                   fs-4"></i>
+                        <p class="small mt-2">
+                            No common complaints
+                            found in negative reviews.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- FLAGS SUMMARY -->
+<!-- ============================================ -->
+{% set sarcasm_count = results | selectattr(
+    'sarcasm', 'equalto', true) | list | length %}
+{% set mixed_count = results | selectattr(
+    'mixed', 'equalto', true) | list | length %}
+
+{% if sarcasm_count > 0 or mixed_count > 0 %}
+<div class="row g-3 mb-4">
+    {% if sarcasm_count > 0 %}
+    <div class="col-md-6">
+        <div class="alert alert-warning mb-0">
+            <i class="bi bi-exclamation-triangle
+                       me-2"></i>
+            <strong>{{ sarcasm_count }}</strong>
+            possible sarcastic review(s) detected
+            — star rating conflicts with
+            predicted sentiment.
+        </div>
+    </div>
+    {% endif %}
+    {% if mixed_count > 0 %}
+    <div class="col-md-6">
+        <div class="alert alert-info mb-0">
+            <i class="bi bi-shuffle me-2"></i>
+            <strong>{{ mixed_count }}</strong>
+            mixed sentiment review(s) detected
+            — VADER and RoBERTa disagree.
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- ============================================ -->
+<!-- SAVE + DOWNLOAD BUTTONS -->
+<!-- ============================================ -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                {% if current_user.is_authenticated %}
+                <form method="POST"
+                      action="{{ url_for(
+                          'dashboard.save_analysis'
+                      ) }}"
+                      class="d-flex gap-2">
+                    <input type="text"
+                           class="form-control"
+                           name="session_name"
+                           placeholder="Name this analysis...">
+                    <button type="submit"
+                            class="btn btn-primary
+                                   text-nowrap">
+                        <i class="bi bi-save me-1"></i>
+                        Save
+                    </button>
+                </form>
+                {% else %}
+                <div class="d-flex align-items-center
+                            gap-3">
+                    <span class="text-muted">
+                        <i class="bi bi-lock me-1"></i>
+                        Login to save this analysis
+                    </span>
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-outline-primary
+                              btn-sm">
+                        Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}"
+                       class="btn btn-outline-secondary
+                              btn-sm">
+                        Register
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for(
+                        'main.download_results'
+                    ) }}"
+                   class="btn btn-outline-success">
+                    <i class="bi bi-download me-1"></i>
+                    Download CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RESULTS TABLE -->
+<!-- ============================================ -->
+<div class="card">
+    <div class="card-header d-flex
+                justify-content-between
+                align-items-center">
+        <h6 class="mb-0 fw-semibold">
+            Per-Review Results
+        </h6>
+        <!-- Filter buttons -->
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary
+                           active"
+                    onclick="filterTable('all')">
+                All
+            </button>
+            <button class="btn btn-outline-success"
+                    onclick="filterTable('positive')">
+                Positive
+            </button>
+            <button class="btn btn-outline-warning"
+                    onclick="filterTable('neutral')">
+                Neutral
+            </button>
+            <button class="btn btn-outline-danger"
+                    onclick="filterTable('negative')">
+                Negative
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0"
+                   id="resultsTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width:45%">
+                            Review
+                        </th>
+                        <th>VADER</th>
+                        <th>RoBERTa</th>
+                        <th>Flags</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in results %}
+                <tr data-sentiment="{{ r.roberta }}">
+                    <td>
+                        <small>{{ r.review }}</small>
+                    </td>
+                    <td>
+                        {% if r.vader == 'positive' %}
+                        <span class="badge bg-success">
+                            Positive
+                        </span>
+                        {% elif r.vader == 'negative' %}
+                        <span class="badge bg-danger">
+                            Negative
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning
+                                     text-dark">
+                            Neutral
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.roberta == 'positive' %}
+                        <span class="badge bg-success">
+                            Positive
+                        </span>
+                        {% elif r.roberta == 'negative' %}
+                        <span class="badge bg-danger">
+                            Negative
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning
+                                     text-dark">
+                            Neutral
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.sarcasm %}
+                        <span class="badge bg-warning
+                                     text-dark me-1"
+                              title="Star rating conflicts
+                                     with predicted
+                                     sentiment">
+                            ⚠️ Sarcasm
+                        </span>
+                        {% endif %}
+                        {% if r.mixed %}
+                        <span class="badge bg-info
+                                     text-dark"
+                              title="VADER and RoBERTa
+                                     disagree">
+                            🔀 Mixed
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ANALYZE AGAIN BUTTON -->
+<!-- ============================================ -->
+<div class="text-center mt-4">
+    <a href="{{ url_for('main.analyze') }}"
+       class="btn btn-outline-primary">
+        <i class="bi bi-arrow-repeat me-1"></i>
+        Analyze Another File
+    </a>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+// ================================================
+// Chart data passed from Flask to JavaScript
+// tojson filter converts Python dict to JS object
+// ================================================
+const robertaCounts = {
+    positive: {{ roberta_counts.positive }},
+    neutral:  {{ roberta_counts.neutral }},
+    negative: {{ roberta_counts.negative }}
+};
+
+const vaderCounts = {
+    positive: {{ vader_counts.positive }},
+    neutral:  {{ vader_counts.neutral }},
+    negative: {{ vader_counts.negative }}
+};
+
+// ================================================
+// Pie Chart — RoBERTa Sentiment Distribution
+// ================================================
+const pieCtx = document.getElementById(
+    'robertaPieChart'
+).getContext('2d');
+
+new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Positive', 'Neutral', 'Negative'],
+        datasets: [{
+            data: [
+                robertaCounts.positive,
+                robertaCounts.neutral,
+                robertaCounts.negative
+            ],
+            backgroundColor: [
+                '#198754',
+                '#ffc107',
+                '#dc3545'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+
+// ================================================
+// Bar Chart — VADER vs RoBERTa Comparison
+// ================================================
+const barCtx = document.getElementById(
+    'comparisonBarChart'
+).getContext('2d');
+
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Positive', 'Neutral', 'Negative'],
+        datasets: [
+            {
+                label: 'VADER',
+                data: [
+                    vaderCounts.positive,
+                    vaderCounts.neutral,
+                    vaderCounts.negative
+                ],
+                backgroundColor: '#0d6efd'
+            },
+            {
+                label: 'RoBERTa',
+                data: [
+                    robertaCounts.positive,
+                    robertaCounts.neutral,
+                    robertaCounts.negative
+                ],
+                backgroundColor: '#198754'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// ================================================
+// Filter table by sentiment
+// ================================================
+function filterTable(sentiment) {
+    const rows = document.querySelectorAll(
+        '#resultsTable tbody tr'
+    );
+    rows.forEach(row => {
+        if (sentiment === 'all') {
+            row.style.display = '';
+        } else {
+            row.style.display =
+                row.dataset.sentiment === sentiment
+                ? '' : 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

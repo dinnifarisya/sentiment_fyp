@@ -1,0 +1,194 @@
+<!-- templates/index.html -->
+<!-- Extends base.html — inherits navbar, footer etc -->
+{% extends 'base.html' %}
+
+{% block title %}SentimentAI — Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="row justify-content-center text-center py-5">
+    <div class="col-lg-8">
+        <h1 class="display-4 fw-bold mb-4">
+            AI-Powered Sentiment Analysis
+            <br>for E-Commerce Reviews
+        </h1>
+        <p class="lead text-muted mb-4">
+            Upload your customer reviews and instantly 
+            compare VADER and RoBERTa sentiment analysis 
+            results. Identify positive, negative and 
+            neutral feedback with AI accuracy.
+        </p>
+        <a href="{{ url_for('main.analyze') }}" 
+           class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-upload"></i>
+            Analyze Reviews
+        </a>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" 
+           class="btn btn-outline-secondary btn-lg">
+            Create Account
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row g-4 py-4">
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-3">
+            <div class="card-body">
+                <i class="bi bi-upload fs-1 
+                           text-primary mb-3"></i>
+                <h5 class="card-title">Upload Reviews</h5>
+                <p class="card-text text-muted">
+                    Upload CSV or Excel files with 
+                    customer reviews from any 
+                    e-commerce platform.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-3">
+            <div class="card-body">
+                <i class="bi bi-robot fs-1 
+                           text-success mb-3"></i>
+                <h5 class="card-title">
+                    Dual Model Analysis
+                </h5>
+                <p class="card-text text-muted">
+                    Compare VADER rule-based and 
+                    fine-tuned RoBERTa transformer 
+                    results side by side.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-3">
+            <div class="card-body">
+                <i class="bi bi-bar-chart-fill fs-1 
+                           text-warning mb-3"></i>
+                <h5 class="card-title">
+                    Visual Dashboard
+                </h5>
+                <p class="card-text text-muted">
+                    View sentiment distributions 
+                    through interactive charts and 
+                    save analysis history.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add this as a 4th row after features -->
+<div class="row py-4 mt-2">
+    <div class="col-12 text-center mb-4">
+        <h2>Who Is This For?</h2>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-shop fs-1
+                           text-primary mb-3"></i>
+                <h5 class="fw-bold">
+                    Online Sellers
+                </h5>
+                <p class="text-muted">
+                    Upload customer reviews,
+                    analyse sentiment with AI,
+                    save results and track
+                    trends over time.
+                </p>
+                <a href="{{ url_for('main.analyze') }}"
+                   class="btn btn-primary">
+                    Start Analyzing
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-success h-100">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-people fs-1
+                           text-success mb-3"></i>
+                <h5 class="fw-bold">
+                    Customers
+                </h5>
+                <p class="text-muted">
+                    Browse products and read
+                    AI-analysed sentiment
+                    summaries before making
+                    purchase decisions.
+                </p>
+                <a href="{{ url_for('main.customer') }}"
+                   class="btn btn-success">
+                    Browse Products
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="row py-4">
+    <div class="col-12 text-center mb-4">
+        <h2>How It Works</h2>
+    </div>
+    <div class="col-md-3 text-center">
+        <div class="rounded-circle bg-primary text-white 
+                     d-inline-flex align-items-center 
+                     justify-content-center mb-3"
+             style="width:60px;height:60px;
+                    font-size:1.5rem;">
+            1
+        </div>
+        <h6>Upload CSV File</h6>
+        <p class="text-muted small">
+            Upload your reviews file
+        </p>
+    </div>
+    <div class="col-md-3 text-center">
+        <div class="rounded-circle bg-primary text-white 
+                     d-inline-flex align-items-center 
+                     justify-content-center mb-3"
+             style="width:60px;height:60px;
+                    font-size:1.5rem;">
+            2
+        </div>
+        <h6>Select Review Column</h6>
+        <p class="text-muted small">
+            Choose which column has reviews
+        </p>
+    </div>
+    <div class="col-md-3 text-center">
+        <div class="rounded-circle bg-primary text-white 
+                     d-inline-flex align-items-center 
+                     justify-content-center mb-3"
+             style="width:60px;height:60px;
+                    font-size:1.5rem;">
+            3
+        </div>
+        <h6>AI Analysis Runs</h6>
+        <p class="text-muted small">
+            VADER and RoBERTa analyse reviews
+        </p>
+    </div>
+    <div class="col-md-3 text-center">
+        <div class="rounded-circle bg-primary text-white 
+                     d-inline-flex align-items-center 
+                     justify-content-center mb-3"
+             style="width:60px;height:60px;
+                    font-size:1.5rem;">
+            4
+        </div>
+        <h6>View Results</h6>
+        <p class="text-muted small">
+            See charts and comparison table
+        </p>
+    </div>
+</div>
+
+{% endblock %}

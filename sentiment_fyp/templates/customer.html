@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer View — SentimentAI
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+
+<!-- ============================================ -->
+<!-- LEFT SIDEBAR — Product List -->
+<!-- ============================================ -->
+<div class="col-md-3">
+    <div class="card">
+        <div class="card-header">
+            <h6 class="mb-0 fw-semibold">
+                <i class="bi bi-bag me-2
+                           text-primary"></i>
+                Products
+            </h6>
+        </div>
+        <div class="list-group list-group-flush">
+            {% if products %}
+                {% for p in products %}
+                <a href="{{
+                       url_for(
+                           'main.customer_product',
+                           product_id=p['id']
+                       )
+                   }}"
+                   class="list-group-item
+                          list-group-item-action
+                          {% if selected_product
+                             and selected_product['id']
+                             == p['id'] %}
+                          active
+                          {% endif %}">
+                    <div class="fw-semibold small">
+                        {{ p['product_name'] }}
+                    </div>
+                    <div class="d-flex gap-2 mt-1">
+                        <span class="badge
+                                     bg-success
+                                     small">
+                            +{{ p['positive_count'] }}
+                        </span>
+                        <span class="badge
+                                     bg-danger
+                                     small">
+                            -{{ p['negative_count'] }}
+                        </span>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="list-group-item
+                            text-muted small
+                            text-center py-3">
+                    No products yet.
+                    Sellers need to save
+                    analyses first.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RIGHT MAIN AREA -->
+<!-- ============================================ -->
+<div class="col-md-9">
+
+    {% if selected_product %}
+
+    <!-- Product Title -->
+    <div class="d-flex justify-content-between
+                align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+            {{ selected_product['product_name'] }}
+        </h4>
+        <span class="badge bg-secondary">
+            {{selected_product['total_reviews']}}
+            reviews
+        </span>
+    </div>
+
+    <!-- Sentiment Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center
+                        border-success">
+                <div class="card-body py-3">
+                    <h4 class="text-success fw-bold">
+                        {{
+                        selected_product[
+                            'positive_count'
+                        ]
+                        }}
+                    </h4>
+                    <p class="mb-0 small text-muted">
+                        Positive
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center
+                        border-warning">
+                <div class="card-body py-3">
+                    <h4 class="text-warning fw-bold">
+                        {{
+                        selected_product[
+                            'neutral_count'
+                        ]
+                        }}
+                    </h4>
+                    <p class="mb-0 small text-muted">
+                        Neutral
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center
+                        border-danger">
+                <div class="card-body py-3">
+                    <h4 class="text-danger fw-bold">
+                        {{
+                        selected_product[
+                            'negative_count'
+                        ]
+                        }}
+                    </h4>
+                    <p class="mb-0 small text-muted">
+                        Negative
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h6 class="fw-semibold mb-3">
+                Overall Sentiment
+            </h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <canvas id="productPieChart"
+                            height="200">
+                    </canvas>
+                </div>
+                <div class="col-md-6
+                            d-flex
+                            align-items-center">
+                    {% set total =
+                       selected_product[
+                           'total_reviews'
+                       ] %}
+                    {% if total > 0 %}
+                    {% set pos_pct = (
+                        selected_product[
+                            'positive_count'
+                        ] / total * 100
+                    ) | round(1) %}
+                    {% set neg_pct = (
+                        selected_product[
+                            'negative_count'
+                        ] / total * 100
+                    ) | round(1) %}
+
+                    <div class="w-100">
+                        {% if pos_pct >= 60 %}
+                        <div class="alert
+                                    alert-success">
+                            <i class="bi
+                                      bi-emoji-smile
+                                      me-2"></i>
+                            <strong>
+                                Mostly Positive
+                            </strong>
+                            — {{ pos_pct }}% of
+                            customers are satisfied.
+                        </div>
+                        {% elif neg_pct >= 40 %}
+                        <div class="alert
+                                    alert-danger">
+                            <i class="bi
+                                      bi-emoji-frown
+                                      me-2"></i>
+                            <strong>
+                                Needs Attention
+                            </strong>
+                            — {{ neg_pct }}% negative
+                            reviews detected.
+                        </div>
+                        {% else %}
+                        <div class="alert
+                                    alert-warning">
+                            <i class="bi
+                                      bi-emoji-neutral
+                                      me-2"></i>
+                            <strong>Mixed</strong>
+                            — Sentiment is mixed
+                            across reviews.
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter + Reviews -->
+    <div class="card">
+        <div class="card-header d-flex
+                    justify-content-between
+                    align-items-center">
+            <h6 class="mb-0 fw-semibold">
+                Customer Reviews
+            </h6>
+            <!-- Sentiment Filter -->
+            <div class="btn-group btn-group-sm">
+                <a href="{{
+                       url_for(
+                           'main.customer_product',
+                           product_id=
+                           selected_product['id'],
+                           filter='all'
+                       )
+                   }}"
+                   class="btn btn-outline-secondary
+                          {% if filter_sentiment
+                             == 'all' %}
+                          active{% endif %}">
+                    All
+                </a>
+                <a href="{{
+                       url_for(
+                           'main.customer_product',
+                           product_id=
+                           selected_product['id'],
+                           filter='positive'
+                       )
+                   }}"
+                   class="btn btn-outline-success
+                          {% if filter_sentiment
+                             == 'positive' %}
+                          active{% endif %}">
+                    Positive
+                </a>
+                <a href="{{
+                       url_for(
+                           'main.customer_product',
+                           product_id=
+                           selected_product['id'],
+                           filter='neutral'
+                       )
+                   }}"
+                   class="btn btn-outline-warning
+                          {% if filter_sentiment
+                             == 'neutral' %}
+                          active{% endif %}">
+                    Neutral
+                </a>
+                <a href="{{
+                       url_for(
+                           'main.customer_product',
+                           product_id=
+                           selected_product['id'],
+                           filter='negative'
+                       )
+                   }}"
+                   class="btn btn-outline-danger
+                          {% if filter_sentiment
+                             == 'negative' %}
+                          active{% endif %}">
+                    Negative
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if reviews %}
+            <div class="list-group list-group-flush">
+                {% for r in reviews %}
+                <div class="list-group-item">
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-start">
+                        <p class="mb-1 small">
+                            {{ r['review_text'] }}
+                        </p>
+                        <div class="ms-3
+                                    text-nowrap">
+                            {% if r[
+                                'roberta_sentiment'
+                            ] == 'positive' %}
+                            <span class="badge
+                                         bg-success">
+                                Positive
+                            </span>
+                            {% elif r[
+                                'roberta_sentiment'
+                            ] == 'negative' %}
+                            <span class="badge
+                                         bg-danger">
+                                Negative
+                            </span>
+                            {% else %}
+                            <span class="badge
+                                         bg-warning
+                                         text-dark">
+                                Neutral
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center
+                        text-muted py-4">
+                <i class="bi bi-inbox fs-3"></i>
+                <p class="mt-2 small">
+                    No reviews match this filter.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% else %}
+    <!-- No product selected -->
+    <div class="text-center py-5">
+        <i class="bi bi-bag-heart
+                   fs-1 text-muted"></i>
+        <h5 class="text-muted mt-3">
+            Select a product to view
+            sentiment analysis
+        </h5>
+        <p class="text-muted small">
+            Choose a product from the
+            list on the left.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+{% if selected_product %}
+<script>
+const ctx = document.getElementById(
+    'productPieChart'
+).getContext('2d');
+
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: [
+            'Positive', 'Neutral', 'Negative'
+        ],
+        datasets: [{
+            data: [
+                {{ selected_product[
+                    'positive_count'] }},
+                {{ selected_product[
+                    'neutral_count'] }},
+                {{ selected_product[
+                    'negative_count'] }}
+            ],
+            backgroundColor: [
+                '#198754',
+                '#ffc107',
+                '#dc3545'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

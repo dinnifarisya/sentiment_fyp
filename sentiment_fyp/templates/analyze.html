@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyze Reviews — SentimentAI{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">
+      <i class="bi bi-upload text-primary"></i>
+      Analyze Reviews
+    </h2>
+    <p class="text-muted">
+      Upload a CSV or Excel file containing
+      customer reviews
+    </p>
+  </div>
+
+  {% if step == 1 %}
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <h5 class="card-title mb-3">
+        Step 1 — Input Your Reviews
+      </h5>
+
+      <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+          <button class="nav-link active"
+                  data-bs-toggle="tab"
+                  data-bs-target="#uploadTab">
+            <i class="bi bi-upload me-1"></i>
+            Upload File
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#pasteTab">
+            <i class="bi bi-textarea-t me-1"></i>
+            Paste Text
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+
+        <!-- Upload Tab -->
+        <div class="tab-pane fade show active"
+             id="uploadTab">
+          <form method="POST"
+                enctype="multipart/form-data"
+                action="{{
+                    url_for('main.analyze') }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">
+                Select File
+              </label>
+              <input type="file"
+                     class="form-control"
+                     name="file"
+                     accept=".csv,.xlsx"
+                     required>
+              <div class="form-text">
+                CSV or Excel only.
+              </div>
+            </div>
+            <button type="submit"
+                    class="btn btn-primary w-100">
+              <i class="bi bi-upload me-2"></i>
+              Upload and Continue
+            </button>
+          </form>
+        </div>
+
+        <!-- Paste Text Tab -->
+        <div class="tab-pane fade" id="pasteTab">
+          <form method="POST"
+                action="{{ url_for(
+                    'main.analyze_text') }}"
+                id="pasteForm">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">
+                Paste Reviews (one per line)
+              </label>
+              <textarea class="form-control"
+                        name="text_input"
+                        rows="6"
+                        placeholder="Great product!
+Terrible quality, broke after one day.
+Okay for the price."
+                        required></textarea>
+              <div class="form-text">
+                Each line = one review.
+                Max 15 reviews.
+              </div>
+            </div>
+
+            <button type="submit"
+                    id="analyzeBtnPaste"
+                    class="btn btn-success w-100">
+              <i class="bi bi-cpu me-2"></i>
+              Analyze Text
+            </button>
+          </form>
+
+          <!-- Loading overlay for paste -->
+          <div id="loadingOverlayPaste"
+               class="d-none mt-4">
+            <div class="card border-0 bg-light">
+              <div class="card-body p-4 text-center">
+                <div class="spinner-border
+                            text-success mb-3"
+                     style="width:3rem;height:3rem;">
+                </div>
+                <h5 class="fw-bold mb-1">
+                  Analysing your reviews...
+                </h5>
+                <p class="text-muted small mb-3">
+                  Running VADER and RoBERTa models.
+                </p>
+                <div class="progress"
+                     style="height:6px;">
+                  <div class="progress-bar
+                              progress-bar-striped
+                              progress-bar-animated
+                              bg-success"
+                       style="width:100%">
+                  </div>
+                </div>
+                <p class="text-muted mt-2"
+                   style="font-size:0.75rem;">
+                  Please do not close this page.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info mt-3">
+    <i class="bi bi-lightbulb me-2"></i>
+    <strong>Tip:</strong>
+    Your file needs a column with review text.
+    A rating column enables sarcasm detection.
+  </div>
+
+  {% elif step == 2 %}
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <h5 class="card-title mb-1">
+        Step 2 — Select Columns
+      </h5>
+      <p class="text-muted small mb-3">
+        Tell us which columns contain
+        the review text and rating
+      </p>
+
+      <form method="POST"
+            action="{{ url_for(
+                'main.run_analysis') }}"
+            id="analysisForm">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Which column contains review text?
+            <span class="text-danger">*</span>
+          </label>
+          <select class="form-select"
+                  name="text_column"
+                  required>
+            <option value="">
+              -- Select column --
+            </option>
+            {% for col in columns %}
+            <option value="{{ col }}">
+              {{ col }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            Which column contains star rating?
+            <span class="text-muted">
+              (optional)
+            </span>
+          </label>
+          <select class="form-select"
+                  name="rating_column">
+            <option value="none">
+              -- No rating column --
+            </option>
+            {% for col in columns %}
+            <option value="{{ col }}">
+              {{ col }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">
+            Enables sarcasm detection when selected.
+          </div>
+        </div>
+
+        <div class="alert alert-warning py-2">
+          <i class="bi bi-exclamation-triangle
+                     me-1"></i>
+          <small>
+            First <strong>15 rows</strong>
+            will be randomly sampled.
+          </small>
+        </div>
+
+        <button type="submit"
+                id="analyzeBtn"
+                class="btn btn-success w-100 btn-lg">
+          <i class="bi bi-cpu me-2"></i>
+          Run Analysis
+        </button>
+
+      </form>
+
+      <!-- Loading overlay for upload -->
+      <div id="loadingOverlay"
+           class="d-none mt-4">
+        <div class="card border-0 bg-light">
+          <div class="card-body p-4 text-center">
+            <div class="spinner-border
+                        text-primary mb-3"
+                 style="width:3rem;height:3rem;">
+            </div>
+            <h5 class="fw-bold mb-1">
+              Analysing your reviews...
+            </h5>
+            <p class="text-muted small mb-3">
+              Running VADER and RoBERTa models.
+            </p>
+            <div class="progress"
+                 style="height:6px;">
+              <div class="progress-bar
+                          progress-bar-striped
+                          progress-bar-animated
+                          bg-primary"
+                   style="width:100%">
+              </div>
+            </div>
+            <p class="text-muted mt-2"
+               style="font-size:0.75rem;">
+              Please do not close this page.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="text-center mt-3">
+    <a href="{{ url_for('main.analyze') }}"
+       class="text-muted small">
+      ← Upload a different file
+    </a>
+  </div>
+
+  {% endif %}
+
+</div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+// For upload form (step 2)
+const analysisForm = document.getElementById(
+    'analysisForm'
+);
+if (analysisForm) {
+    analysisForm.addEventListener('submit',
+    function() {
+        const btn = document.getElementById(
+            'analyzeBtn'
+        );
+        const overlay = document.getElementById(
+            'loadingOverlay'
+        );
+        if (btn) btn.disabled = true;
+        if (overlay) {
+            overlay.classList.remove('d-none');
+        }
+    });
+}
+
+// For paste text form (step 1)
+const pasteForm = document.getElementById(
+    'pasteForm'
+);
+if (pasteForm) {
+    pasteForm.addEventListener('submit',
+    function() {
+        const btn = document.getElementById(
+            'analyzeBtnPaste'
+        );
+        const overlay = document.getElementById(
+            'loadingOverlayPaste'
+        );
+        if (btn) btn.disabled = true;
+        if (overlay) {
+            overlay.classList.remove('d-none');
+        }
+    });
+}
+</script>
+{% endblock %}

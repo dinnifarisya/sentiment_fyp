@@ -7,22 +7,19 @@
 <!-- ============================================ -->
 <!-- PAGE HEADER -->
 <!-- ============================================ -->
-<div class="d-flex justify-content-between
-            align-items-center mb-4">
+<div class="page-header d-flex flex-wrap
+            justify-content-between align-items-start gap-3">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-speedometer2
-                       text-primary me-2"></i>
-            Seller Dashboard
-        </h2>
-        <p class="text-muted small mb-0">
-            Welcome, {{ current_user.email }}
+        <div class="section-label">Seller Portal</div>
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="page-subtitle mb-0">
+            {{ current_user.email }}
         </p>
     </div>
     <a href="{{ url_for('main.analyze') }}"
        class="btn btn-primary">
-        <i class="bi bi-plus-circle me-1"></i>
-        New Analysis
+        <i class="bi bi-plus-lg me-1"></i>
+        New analysis
     </a>
 </div>
 
@@ -30,7 +27,7 @@
 <!-- SUMMARY CARDS -->
 <!-- ============================================ -->
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card text-center
                     border-primary">
             <div class="card-body">
@@ -45,7 +42,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card text-center
                     border-success">
             <div class="card-body">
@@ -65,7 +62,27 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
+        <div class="card text-center
+                    border-warning">
+            <div class="card-body">
+                <i class="bi bi-emoji-neutral
+                           fs-2 text-warning"></i>
+                <h3 class="fw-bold mt-2">
+                    {% if analyses %}
+                    {{
+                        analyses |
+                        sum(attribute='neutral_count')
+                    }}
+                    {% else %}0{% endif %}
+                </h3>
+                <p class="text-muted mb-0">
+                    Total Neutral Reviews
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
         <div class="card text-center
                     border-danger">
             <div class="card-body">
@@ -130,6 +147,7 @@
                         <th>Neutral</th>
                         <th>Negative</th>
                         <th>Date</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -159,6 +177,15 @@
                     </td>
                     <td class="text-muted small">
                         {{ a['created_at'][:10] }}
+                    </td>
+                    <td>
+                        <a href="{{ url_for(
+                            'dashboard.view_session',
+                            session_id=a['id']
+                        ) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -196,7 +223,7 @@
 <script>
 const labels = [
     {% for a in analyses | reverse %}
-    "{{ a['session_name'][:15] }}",
+    {{ a['session_name'][:15] | tojson }},
     {% endfor %}
 ];
 
@@ -209,6 +236,12 @@ const positiveData = [
 const negativeData = [
     {% for a in analyses | reverse %}
     {{ a['negative_count'] }},
+    {% endfor %}
+];
+
+const neutralData = [
+    {% for a in analyses | reverse %}
+    {{ a['neutral_count'] }},
     {% endfor %}
 ];
 
@@ -236,6 +269,15 @@ new Chart(ctx, {
                 borderColor: '#dc3545',
                 backgroundColor:
                     'rgba(220,53,69,0.1)',
+                tension: 0.3,
+                fill: true
+            },
+            {
+                label: 'Neutral',
+                data: neutralData,
+                borderColor: '#ffc107',
+                backgroundColor:
+                    'rgba(255,193,7,0.1)',
                 tension: 0.3,
                 fill: true
             }

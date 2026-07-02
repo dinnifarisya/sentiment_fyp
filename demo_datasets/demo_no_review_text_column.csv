@@ -1,0 +1,6 @@
+product_id,order_date,quantity,region
+P-1001,2024-03-15,2,West
+P-1002,2024-03-16,1,East
+P-1003,2024-03-17,5,Central
+P-1004,2024-03-18,3,North
+P-1005,2024-03-19,1,South

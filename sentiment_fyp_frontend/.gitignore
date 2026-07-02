@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large model weights (loaded from Hugging Face Hub at runtime)
+*.safetensors
+*.bin
+models/roberta_finetuned/
+
+# User data / local runtime
+uploads/
+session_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+
+# Tests / cache
+.pytest_cache/
+pytest-cache-files-*/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

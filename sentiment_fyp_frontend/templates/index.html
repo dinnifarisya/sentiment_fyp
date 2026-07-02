@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}SentimentAI — E-Commerce Intelligence Platform{% endblock %}
+
+{% block content %}
+
+<div class="page-shell-wide">
+
+    <!-- Hero -->
+    <section class="hero-enterprise text-center">
+        <div class="hero-badge">
+            <i class="bi bi-shield-check"></i>
+            E-Commerce Intelligence Platform
+        </div>
+        <h1>
+            AI-Powered Sentiment Analysis<br>
+            for E-Commerce Reviews
+        </h1>
+        <p class="lead">
+            Upload customer reviews and compare fine-tuned RoBERTa
+            transformer predictions against VADER baselines.
+            Built for sellers who need actionable feedback insights.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ url_for('main.analyze') }}"
+               class="btn btn-primary btn-lg">
+                <i class="bi bi-upload me-2"></i>
+                Start Analysis
+            </a>
+            <a href="{{ url_for('main.sample_report') }}"
+               class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i>
+                See Sample Report
+            </a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}"
+               class="btn btn-outline-secondary btn-lg">
+                Create seller account
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard.index') }}"
+               class="btn btn-outline-secondary btn-lg">
+                Open dashboard
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="hero-metrics">
+            <div class="hero-metric">
+                <strong>3-Class</strong>
+                <span>Negative / Neutral / Positive</span>
+            </div>
+            <div class="hero-metric">
+                <strong>RoBERTa</strong>
+                <span>Fine-tuned transformer model</span>
+            </div>
+            <div class="hero-metric">
+                <strong>Dual-Model</strong>
+                <span>RoBERTa + VADER comparison</span>
+            </div>
+            <div class="hero-metric">
+                <strong>Live</strong>
+                <span>Cloud-deployed prototype</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="mb-5">
+        <div class="section-label text-center d-block">Capabilities</div>
+        <h2 class="section-title">Platform Features</h2>
+        <p class="section-subtitle">
+            End-to-end review intelligence from ingestion to customer insights
+        </p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-enterprise">
+                    <div class="feature-icon-wrap blue">
+                        <i class="bi bi-cloud-upload"></i>
+                    </div>
+                    <h5>Multi-Format Ingestion</h5>
+                    <p>
+                        Upload CSV, Excel, or TXT files. Paste reviews
+                        directly when no export file is available.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-enterprise">
+                    <div class="feature-icon-wrap green">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h5>Fine-Tuned RoBERTa</h5>
+                    <p>
+                        Custom transformer model trained on Amazon
+                        food reviews for domain-specific accuracy.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-enterprise">
+                    <div class="feature-icon-wrap amber">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+                    <h5>Analytics Dashboard</h5>
+                    <p>
+                        Interactive charts, keyword extraction,
+                        complaint mining, and per-review breakdown.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-enterprise">
+                    <div class="feature-icon-wrap sky">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5>Customer View</h5>
+                    <p>
+                        Publish saved product analyses so buyers
+                        can browse sentiment summaries before purchase.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audience -->
+    <section class="mb-5">
+        <div class="section-label text-center d-block">Users</div>
+        <h2 class="section-title">Built for Sellers &amp; Customers</h2>
+        <p class="section-subtitle">
+            Two-sided workflow from seller analysis to customer-facing insights
+        </p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="audience-card seller">
+                    <div class="feature-icon-wrap blue mx-auto">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <h5 class="fw-bold mt-2">Online Sellers</h5>
+                    <p class="text-muted small mb-3">
+                        Upload reviews, run dual-model sentiment analysis,
+                        save sessions, and track product feedback trends.
+                    </p>
+                    <a href="{{ url_for('main.analyze') }}"
+                       class="btn btn-primary">
+                        Start analyzing
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="audience-card customer">
+                    <div class="feature-icon-wrap green mx-auto">
+                        <i class="bi bi-bag-check"></i>
+                    </div>
+                    <h5 class="fw-bold mt-2">Customers</h5>
+                    <p class="text-muted small mb-3">
+                        Browse AI-analysed product sentiment summaries
+                        and filter reviews by keyword or sentiment.
+                    </p>
+                    <a href="{{ url_for('main.customer') }}"
+                       class="btn btn-outline-secondary">
+                        Browse products
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow -->
+    <section class="mb-4">
+        <div class="section-label text-center d-block">Workflow</div>
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Four steps from raw reviews to actionable insights</p>
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-num">1</div>
+                    <h6>Upload Data</h6>
+                    <p class="text-muted small mb-0">
+                        CSV, Excel, TXT, or paste text
+                    </p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-num">2</div>
+                    <h6>Map Columns</h6>
+                    <p class="text-muted small mb-0">
+                        Select review text and rating fields
+                    </p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-num">3</div>
+                    <h6>Run Models</h6>
+                    <p class="text-muted small mb-0">
+                        VADER + RoBERTa inference pipeline
+                    </p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-num">4</div>
+                    <h6>View &amp; Save</h6>
+                    <p class="text-muted small mb-0">
+                        Charts, flags, export, and customer publish
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

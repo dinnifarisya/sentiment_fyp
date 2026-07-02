@@ -10,28 +10,37 @@ venv/
 env/
 ENV/
 .venv/
+sentiment_fyp_frontend/.venv/
+sentiment_fyp_frontend/venv/
 
-# ===== Large model files (loaded from Hugging Face Hub instead) =====
+# ===== Large model files (loaded from Hugging Face Hub) =====
 *.safetensors
 *.bin
 *.pt
 *.pth
 *.onnx
 sentiment_fyp_model/
-sentiment_fyp/models/roberta_finetuned/
+sentiment_fyp_frontend/models/roberta_finetuned/
 
-# ===== Uploaded files (user data) =====
-sentiment_fyp/uploads/
+# ===== User data / runtime =====
+uploads/
+session_data/
+sentiment_fyp_frontend/uploads/
+sentiment_fyp_frontend/session_data/
 
 # ===== Databases =====
 *.db
 *.sqlite
 *.sqlite3
 
-# ===== Environment / secrets =====
+# ===== Secrets =====
 .env
 .env.*
 *.key
+
+# ===== Tests / cache =====
+.pytest_cache/
+pytest-cache-files-*/
 
 # ===== OS / editor =====
 .DS_Store

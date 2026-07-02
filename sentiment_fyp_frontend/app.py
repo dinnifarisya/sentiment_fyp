@@ -8,9 +8,11 @@
 # all the URL routes.
 # =================================================
 
-from flask import Flask
+from flask import Flask, request
 from config import Config
 import os
+from flask_wtf.csrf import CSRFProtect, generate_csrf
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # =================================================
 # Create Flask Application
@@ -25,6 +27,21 @@ app = Flask(__name__)
 # All settings like SECRET_KEY, DATABASE path
 # are now available through app.config
 app.config.from_object(Config)
+# Reload HTML templates when files change (local dev).
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+# Trust HF reverse proxy so HTTPS sessions/cookies work correctly.
+app.wsgi_app = ProxyFix(
+    app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1
+)
+csrf = CSRFProtect(app)
+
+
+@app.before_request
+def seed_csrf_token():
+    """Ensure session has a CSRF token before any form POST (HF proxy fix)."""
+    if request.method in ('GET', 'HEAD', 'OPTIONS'):
+        generate_csrf()
+
 
 # =================================================
 # Ensure Required Folders Exist
@@ -100,6 +117,27 @@ app.register_blueprint(auth)
 # Dashboard routes (history, saved analyses)
 from routes.dashboard import dashboard
 app.register_blueprint(dashboard)
+
+
+# =================================================
+# Warm up the RoBERTa model at startup
+# =================================================
+# Loading the model takes 20-60s the first time
+# (it downloads/reads ~500MB). We do this in a
+# background thread so the web page is available
+# immediately, and the FIRST real analysis is fast
+# because the model is already in memory.
+# =================================================
+import threading
+
+def _warmup_model():
+    try:
+        from models.roberta_model import _get_classifier
+        _get_classifier()
+    except Exception as e:
+        print(f">>> [warmup] model warmup skipped: {e}")
+
+threading.Thread(target=_warmup_model, daemon=True).start()
 
 
 # =================================================

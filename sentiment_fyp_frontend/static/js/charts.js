@@ -15,6 +15,11 @@
 /* Auto dismiss flash messages after 4 seconds */
 document.addEventListener('DOMContentLoaded',
     function() {
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#64748b';
+            Chart.defaults.borderColor = '#e2e8f0';
+        }
+
         setTimeout(function() {
             const alerts = document.querySelectorAll(
                 '.alert-dismissible'

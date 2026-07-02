@@ -215,20 +215,58 @@
 
     <!-- Filter + Reviews -->
     <div class="card">
-        <div class="card-header d-flex
-                    justify-content-between
-                    align-items-center">
-            <h6 class="mb-0 fw-semibold">
-                Customer Reviews
-            </h6>
-            <!-- Sentiment Filter -->
-            <div class="btn-group btn-group-sm">
+        <div class="card-header">
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
+                <h6 class="mb-0 fw-semibold">
+                    Customer Reviews
+                </h6>
+                <div class="d-flex flex-wrap
+                            align-items-center gap-2">
+                    <!-- Keyword Search (FR-07) -->
+                    <form method="GET"
+                          action="{{ url_for(
+                              'main.customer_product',
+                              product_id=
+                              selected_product['id']
+                          ) }}"
+                          class="d-flex gap-1">
+                        {% if filter_sentiment != 'all' %}
+                        <input type="hidden"
+                               name="filter"
+                               value="{{
+                                   filter_sentiment
+                               }}">
+                        {% endif %}
+                        <input type="search"
+                               name="q"
+                               id="customerSearchInput"
+                               class="form-control
+                                      form-control-sm"
+                               placeholder="Search e.g. stale"
+                               value="{{ search_query }}"
+                               style="width:170px;">
+                        <button type="submit"
+                                class="btn btn-sm
+                                       btn-outline-secondary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                    <small class="text-muted d-none
+                                  d-md-inline">
+                        Search by word, e.g.
+                        <em>delicious</em>
+                    </small>
+                    <!-- Sentiment Filter -->
+                    <div class="btn-group btn-group-sm">
                 <a href="{{
                        url_for(
                            'main.customer_product',
                            product_id=
                            selected_product['id'],
-                           filter='all'
+                           filter='all',
+                           q=search_query if search_query else none
                        )
                    }}"
                    class="btn btn-outline-secondary
@@ -242,7 +280,8 @@
                            'main.customer_product',
                            product_id=
                            selected_product['id'],
-                           filter='positive'
+                           filter='positive',
+                           q=search_query if search_query else none
                        )
                    }}"
                    class="btn btn-outline-success
@@ -256,7 +295,8 @@
                            'main.customer_product',
                            product_id=
                            selected_product['id'],
-                           filter='neutral'
+                           filter='neutral',
+                           q=search_query if search_query else none
                        )
                    }}"
                    class="btn btn-outline-warning
@@ -270,7 +310,8 @@
                            'main.customer_product',
                            product_id=
                            selected_product['id'],
-                           filter='negative'
+                           filter='negative',
+                           q=search_query if search_query else none
                        )
                    }}"
                    class="btn btn-outline-danger
@@ -279,17 +320,36 @@
                           active{% endif %}">
                     Negative
                 </a>
+                    </div>
+                </div>
             </div>
         </div>
+        {% if search_query %}
+        <div class="alert alert-info py-2 mx-3 mt-3 mb-0">
+            <i class="bi bi-search me-1"></i>
+            Showing <strong>{{ reviews|length }}</strong>
+            review(s) matching
+            "<strong>{{ search_query }}</strong>"
+            <a href="{{ url_for(
+                'main.customer_product',
+                product_id=selected_product['id'],
+                filter=filter_sentiment
+            ) }}"
+               class="alert-link ms-2">Clear search</a>
+        </div>
+        {% endif %}
+        <p id="liveSearchCount"
+           class="small text-muted px-3 pt-2 mb-0"></p>
         <div class="card-body p-0">
             {% if reviews %}
-            <div class="list-group list-group-flush">
+            <div class="list-group list-group-flush"
+                 id="customerReviewList">
                 {% for r in reviews %}
-                <div class="list-group-item">
+                <div class="list-group-item customer-review-item">
                     <div class="d-flex
                                 justify-content-between
                                 align-items-start">
-                        <p class="mb-1 small">
+                        <p class="mb-1 small review-text">
                             {{ r['review_text'] }}
                         </p>
                         <div class="ms-3
@@ -390,6 +450,47 @@ new Chart(ctx, {
         }
     }
 });
+
+// Live keyword filter while typing (Customer View)
+const searchInput = document.getElementById(
+    'customerSearchInput'
+);
+const reviewItems = document.querySelectorAll(
+    '.customer-review-item'
+);
+
+function filterCustomerReviews() {
+    const q = (searchInput?.value || '')
+        .trim()
+        .toLowerCase();
+    let visible = 0;
+
+    reviewItems.forEach(item => {
+        const text = (
+            item.querySelector('.review-text')
+                ?.textContent || ''
+        ).toLowerCase();
+        const show = !q || text.includes(q);
+        item.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+    });
+
+    const counter = document.getElementById(
+        'liveSearchCount'
+    );
+    if (counter) {
+        counter.textContent = q
+            ? `${visible} review(s) shown for "${q}"`
+            : '';
+    }
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', filterCustomerReviews);
+    if (searchInput.value.trim()) {
+        filterCustomerReviews();
+    }
+}
 </script>
 {% endif %}
 {% endblock %}

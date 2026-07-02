@@ -7,20 +7,22 @@
 <div class="row justify-content-center">
 <div class="col-lg-7">
 
-  <div class="text-center mb-4">
-    <h2 class="fw-bold">
-      <i class="bi bi-upload text-primary"></i>
-      Analyze Reviews
-    </h2>
-    <p class="text-muted">
-      Upload a CSV or Excel file containing
-      customer reviews
+  <div class="page-header text-center">
+    <div class="section-label">Analysis Pipeline</div>
+    <h2>Analyze Reviews</h2>
+    <p class="page-subtitle">
+      Upload a CSV, Excel, or TXT file — or paste reviews directly
     </p>
+    <a href="{{ url_for('main.sample_report') }}"
+       class="btn btn-sm btn-outline-secondary mt-2">
+      <i class="bi bi-file-earmark-bar-graph me-1"></i>
+      See sample report
+    </a>
   </div>
 
   {% if step == 1 %}
 
-  <div class="card shadow-sm">
+  <div class="card">
     <div class="card-body p-4">
 
       <h5 class="card-title mb-3">
@@ -55,6 +57,9 @@
                 enctype="multipart/form-data"
                 action="{{
                     url_for('main.analyze') }}">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
             <div class="mb-3">
               <label class="form-label fw-semibold">
                 Select File
@@ -62,10 +67,10 @@
               <input type="file"
                      class="form-control"
                      name="file"
-                     accept=".csv,.xlsx"
+                     accept=".csv,.xlsx,.txt"
                      required>
               <div class="form-text">
-                CSV or Excel only.
+                CSV, TXT (one review per line), or Excel.
               </div>
             </div>
             <button type="submit"
@@ -82,6 +87,9 @@
                 action="{{ url_for(
                     'main.analyze_text') }}"
                 id="pasteForm">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
             <div class="mb-3">
               <label class="form-label fw-semibold">
                 Paste Reviews (one per line)
@@ -95,7 +103,7 @@ Okay for the price."
                         required></textarea>
               <div class="form-text">
                 Each line = one review.
-                Max 15 reviews.
+                Max 20 reviews.
               </div>
             </div>
 
@@ -149,12 +157,21 @@ Okay for the price."
     <i class="bi bi-lightbulb me-2"></i>
     <strong>Tip:</strong>
     Your file needs a column with review text.
-    A rating column enables sarcasm detection.
+    A rating column helps detect possible sarcasm
+    (when stars and review text do not match).
+  </div>
+
+  <div class="alert alert-secondary mt-2 small mb-0">
+    <i class="bi bi-info-circle me-2"></i>
+    <strong>Note:</strong>
+    RoBERTa was fine-tuned on Amazon Fine Food Reviews.
+    Results are most reliable for food and grocery-style
+    reviews; other product domains may vary in accuracy.
   </div>
 
   {% elif step == 2 %}
 
-  <div class="card shadow-sm">
+  <div class="card">
     <div class="card-body p-4">
 
       <h5 class="card-title mb-1">
@@ -169,6 +186,16 @@ Okay for the price."
             action="{{ url_for(
                 'main.run_analysis') }}"
             id="analysisForm">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input type="hidden"
+               name="upload_token"
+               value="{{ upload_token }}">
+        <input type="hidden"
+               name="upload_ext"
+               value="{{ upload_ext }}">
 
         <div class="mb-3">
           <label class="form-label fw-semibold">
@@ -208,7 +235,7 @@ Okay for the price."
             {% endfor %}
           </select>
           <div class="form-text">
-            Enables sarcasm detection when selected.
+            Helps flag possible sarcasm when selected.
           </div>
         </div>
 
@@ -216,8 +243,9 @@ Okay for the price."
           <i class="bi bi-exclamation-triangle
                      me-1"></i>
           <small>
-            First <strong>15 rows</strong>
-            will be randomly sampled.
+            First <strong>20 rows</strong>
+            will be randomly sampled if your file
+            has more.
           </small>
         </div>
 
